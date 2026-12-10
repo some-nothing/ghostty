@@ -730,8 +730,8 @@ setlocale_unixlike (int category, const char *locale)
           if (is_utf8)
             {
               char buf[64+6];
-              strcpy (buf, llCC_buf);
-              strcat (buf, ".65001");
+              memcpy (buf, llCC_buf, strlen (llCC_buf) + 1);
+              memcpy (buf + strlen (buf), ".65001", sizeof (".65001"));
               result = setlocale (category, buf);
             }
           else
@@ -755,8 +755,8 @@ setlocale_unixlike (int category, const char *locale)
             if (is_utf8)
               {
                 char buf[64+6];
-                strcpy (buf, language_table[i].english);
-                strcat (buf, ".65001");
+                memcpy (buf, language_table[i].english, strlen (language_table[i].english) + 1);
+                memcpy (buf + strlen (buf), ".65001", sizeof (".65001"));
                 result = setlocale (category, buf);
               }
             else
@@ -779,7 +779,7 @@ setlocale_unixlike (int category, const char *locale)
               territory_end = territory_start + strlen (territory_start);
 
             memcpy (ll_buf, llCC_buf, underscore - llCC_buf);
-            strcpy (ll_buf + (underscore - llCC_buf), territory_end);
+            memcpy (ll_buf + (underscore - llCC_buf), territory_end, strlen (territory_end) + 1);
 
             memcpy (CC_buf, territory_start, territory_end - territory_start);
             CC_buf[territory_end - territory_start] = '\0';
@@ -822,7 +822,7 @@ setlocale_unixlike (int category, const char *locale)
                             buf[part1_len] = '_';
                             memcpy (buf + part1_len + 1, part2, part2_len);
                             if (is_utf8)
-                              strcat (buf, ".65001");
+                              memcpy (buf + strlen (buf), ".65001", sizeof (".65001"));
 
                             /* Try the concatenated replacements.  */
                             result = setlocale (category, buf);
@@ -843,8 +843,8 @@ setlocale_unixlike (int category, const char *locale)
                         if (is_utf8)
                           {
                             char buf[64+6];
-                            strcpy (buf, language_table[i].english);
-                            strcat (buf, ".65001");
+                            memcpy (buf, language_table[i].english, strlen (language_table[i].english) + 1);
+                            memcpy (buf + strlen (buf), ".65001", sizeof (".65001"));
                             result = setlocale (category, buf);
                           }
                         else
@@ -1800,17 +1800,17 @@ libintl_setlocale (int category, const char *locale)
           {
             if (strlen (name1) + strlen (name2) + 13 >= sizeof (stackbuf))
               return NULL;
-            sprintf (stackbuf, "%s;LC_MESSAGES=%s", name1, name2);
+            snprintf (stackbuf, sizeof (stackbuf), "%s;LC_MESSAGES=%s", name1, name2);
           }
         else
           {
             if (5 * strlen (name1) + strlen (name2) + 68 >= sizeof (stackbuf))
               return NULL;
-            sprintf (stackbuf,
+            snprintf (stackbuf, sizeof (stackbuf),
                      "LC_COLLATE=%s;LC_CTYPE=%s;LC_MONETARY=%s;LC_NUMERIC=%s;LC_TIME=%s;LC_MESSAGES=%s",
                      name1, name1, name1, name1, name1, name2);
           }
-        strcpy (resultbuf, stackbuf);
+        memcpy (resultbuf, stackbuf, strlen (stackbuf) + 1);
         return resultbuf;
       }
   }
