@@ -32,7 +32,7 @@ NEVER_BUILT = {
 STATIC = {
     "sentry": ("sentry", [""], [""]),
     "breakpad": ("breakpad", [""], [""]),
-    "gettext": ("libintl", ["gettext-runtime/intl"], ["gettext-runtime"]),
+    "gettext": ("libintl", ["gettext-runtime/intl"], ["gettext-runtime/intl"]),
     "imgui": ("dcimgui", ["", "backends", "misc/freetype"], [""]),
     "bindings": ("dcimgui", ["", "c"], [""]),
 }
@@ -121,6 +121,12 @@ for h in sorted(os.listdir(src_root)):
         for f in files:
             ext = os.path.splitext(f)[1].lower()
             if ext in HEADER_EXT:
+                # *.in.h and *.h.in are gnulib/autoconf templates that are
+                # never #included; they only declare functions like gets()
+                # and chown() for generated wrapper headers.
+                base = os.path.basename(f)
+                if base.endswith(".in.h") or base.endswith(".h.in"):
+                    continue
                 if any(hd == "" or f.startswith(hd + "/") for hd in header_dirs):
                     keep.add(f)
 

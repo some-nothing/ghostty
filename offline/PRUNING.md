@@ -29,7 +29,8 @@ glslang / spirv-cross / simdutf / highway 預設也是 vendored，所以不需�
 2. `tools/prune.py` 依下表的模式保留檔案：
    - **追蹤**：只留追蹤到的檔案，加 `build.zig`、`build.zig.zon`、根目錄授權檔，以及 `build.zig` 用 `openDir` 開的目錄。
    - **純 Zig**：留所有 `.zig` / `.zon`，非 Zig 檔只留追蹤到的與 `@embedFile` 的。
-   - **靜態**：依賴 Apple SDK，Linux 上編不完，所以改留 `pkg/*/build.zig` 列出的來源檔，加該套件所有標頭檔。
+   - **靜態**：依賴 Apple SDK，Linux 上編不完，所以改留 `pkg/*/build.zig` 列出的來源檔，加該套件所有標頭檔
+     （gettext 只留 `gettext-runtime/intl`；`*.in.h` / `*.h.in` 範本不會被 `#include`，一律排除）。
    - **整包移除**：所有追蹤都沒開過它，而且 macOS 預設設定不會請求它。
 
 ## 驗證了什麼（在 Linux 交叉編譯）
@@ -49,24 +50,29 @@ glslang / spirv-cross / simdutf / highway 預設也是 vendored，所以不需�
 若 build 時出現找不到檔案，從 commit `e98ce7f` 還原對應檔案即可，例如：
 `git checkout e98ce7f -- offline/zig-cache/p/<hash>/<path>`
 
+## 靜態掃描備註
+
+flawfinder 5 級（最高）曾有 73 筆，全部在 gettext 的 gnulib 標頭範本（`stdio.in.h`、`unistd.in.h`、`sys_stat.in.h`
+對 `gets`/`chmod`/`chown`/`readlink` 的宣告）。這些檔案不屬於 Ghostty 的 libintl 編譯範圍，已移除，現在是 0 筆。
+
 ## 套件清單（檔案數：裁剪前 -> 後）
 
 | 套件 | hash | 模式 | 前 | 後 |
 |---|---|---|---|---|
-| gettext | `N-V-__8AADcZkgn4cMhTUpIz6mShCKyqqB-NBtf_S2bHaTC-` | 靜態(含全部標頭) | 8002 | 300 |
+| gettext | `N-V-__8AADcZkgn4cMhTUpIz6mShCKyqqB-NBtf_S2bHaTC-` | 靜態(含標頭) | 8002 | 86 |
 | spirv_cross | `N-V-__8AANb6pwD7O1WG6L5nvD_rNMvnSc9Cpg1ijSlTYywv` | 追蹤 | 4362 | 23 |
 | libxml2 | `N-V-__8AAG3RoQEyRC2Vw7Qoro5SYBf62IHn3HjqtNVY6aWK` | 整包移除 | 3978 | 0 |
 | harfbuzz | `N-V-__8AAG02ugUcWec-Ndp-i7JTsJ0dgF8nnJRUInkGLG7G` | 整包移除 | 3691 | 0 |
 | glslang | `N-V-__8AABzkUgISeKGgXAzgtutgJsZc0-kkeqBBscJgMkvy` | 追蹤 | 2917 | 132 |
 | iterm2_themes | `N-V-__8AAFUCCQBGdtWZXuZGHrEG2msdvZpadw2u4ZHhcADE` | 追蹤 | 1243 | 1168 |
 | fontconfig | `N-V-__8AAOgqbADacob-q2_DMQlmgaG4xKHRuW-6PJ4oJzMZ` | 整包移除 | 1060 | 0 |
-| breakpad | `N-V-__8AALw2uwF_03u4JRkZwRLc3Y9hakkYV7NKRR9-RIZJ` | 靜態(含全部標頭) | 923 | 361 |
+| breakpad | `N-V-__8AALw2uwF_03u4JRkZwRLc3Y9hakkYV7NKRR9-RIZJ` | 靜態(含標頭) | 923 | 361 |
 | freetype | `N-V-__8AAKLKpwC4H27Ps_0iL3bPkQb-z6ZVSrB-x_3EEkub` | 追蹤 | 730 | 404 |
 | libpng | `N-V-__8AAJrvXQCqAT8Mg9o_tk6m0yf5Fz-gCNEOKLyTSerD` | 追蹤 | 538 | 34 |
-| imgui | `N-V-__8AAEbOfQBnvcFcCX2W5z7tDaN8vaNZGamEQtNOe0UI` | 靜態(含全部標頭) | 268 | 46 |
+| imgui | `N-V-__8AAEbOfQBnvcFcCX2W5z7tDaN8vaNZGamEQtNOe0UI` | 靜態(含標頭) | 268 | 46 |
 | zlib | `N-V-__8AAB0eQwD-0MdOEBmz7intriBReIsIDNlukNVoNu6o` | 追蹤 | 257 | 44 |
 | highway | `N-V-__8AAGmZhABbsPJLfbqrh6JTHsXhY6qCaLAQyx25e0XE` | 追蹤 | 252 | 71 |
-| sentry | `N-V-__8AAPlZGwBEa-gxrcypGBZ2R8Bse4JYSfo_ul8i2jlG` | 靜態(含全部標頭) | 217 | 38 |
+| sentry | `N-V-__8AAPlZGwBEa-gxrcypGBZ2R8Bse4JYSfo_ul8i2jlG` | 靜態(含標頭) | 217 | 38 |
 | oniguruma | `N-V-__8AAHjwMQDBXnLq3Q2QhaivE0kE2aD138vtX2Bq1g7c` | 追蹤 | 178 | 62 |
 | wayland | `N-V-__8AAKrHGAAs2shYq8UkE6bGcR1QJtLTyOE_lcosMn6t` | 整包移除 | 156 | 0 |
 | wayland_protocols | `N-V-__8AAFdWDwA0ktbNUi9pFBHCRN4weXIgIfCrVjfGxqgA` | 整包移除 | 141 | 0 |
@@ -84,7 +90,7 @@ glslang / spirv-cross / simdutf / highway 預設也是 vendored，所以不需�
 | plasma_wayland_protocols | `N-V-__8AAKYZBAB-CFHBKs3u4JkeiT4BMvyHu3Y5aaWF3Bbs` | 整包移除 | 49 | 0 |
 | uucode | `uucode-0.2.0-ZZjBPm6FVgBcY-79AHV8ckQj86z0JwOyVyj89VeZrEiv` | 純 Zig | 42 | 38 |
 | uucode | `uucode-0.2.0-ZZjBPoGFVgCiflJNFc6Io8xzC67B6PA5bUkk4LT0kCxg` | 追蹤 | 42 | 5 |
-| bindings | `N-V-__8AANT61wB--nJ95Gj_ctmzAtcjloZ__hRqNw5lC1Kr` | 靜態(含全部標頭) | 25 | 10 |
+| bindings | `N-V-__8AANT61wB--nJ95Gj_ctmzAtcjloZ__hRqNw5lC1Kr` | 靜態(含標頭) | 25 | 10 |
 | translate_c | `translate_c-2.0.0-Q_BUWltOBwBYABF84EUL208pIFeUIwbBs29FmVBaafN5` | 純 Zig | 16 | 15 |
 | zig_objc | `zig_objc-0.0.0-Ir_Sp_4tAQDXtPi51nW_jD9LOEzBvU9lofwO9Pzi6IB4` | 純 Zig | 16 | 15 |
 | wuffs | `N-V-__8AAP5JWgCGP_AD0teWpa4krRvE9VPZzvviGdbmN4jI` | 追蹤 | 14 | 4 |
