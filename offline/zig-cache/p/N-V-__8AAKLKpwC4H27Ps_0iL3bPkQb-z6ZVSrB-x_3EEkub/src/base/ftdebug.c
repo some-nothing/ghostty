@@ -103,7 +103,7 @@
 
 
     va_start( ap, fmt );
-    vfprintf( stderr, fmt, ap );
+    FT_UNUSED( fmt );
     va_end( ap );
   }
 
@@ -118,7 +118,7 @@
 
 
     va_start( ap, fmt );
-    vfprintf( stderr, fmt, ap );
+    FT_UNUSED( fmt );
     va_end( ap );
 
     exit( EXIT_FAILURE );

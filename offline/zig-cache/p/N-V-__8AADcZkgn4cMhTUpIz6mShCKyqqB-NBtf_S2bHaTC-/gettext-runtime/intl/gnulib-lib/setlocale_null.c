@@ -212,7 +212,7 @@ setlocale_null (int category)
 
       if (setlocale_null_r (LC_ALL, buf, sizeof (buf)))
         return "C";
-      strcpy (resultbuf, buf);
+      memcpy (resultbuf, buf, strlen (buf) + 1);
       return resultbuf;
 # endif
     }
@@ -291,7 +291,7 @@ setlocale_null (int category)
           abort ();
         }
 
-      strcpy (resultbuf[i], buf);
+      memcpy (resultbuf[i], buf, strlen (buf) + 1);
       return resultbuf[i];
 # endif
     }

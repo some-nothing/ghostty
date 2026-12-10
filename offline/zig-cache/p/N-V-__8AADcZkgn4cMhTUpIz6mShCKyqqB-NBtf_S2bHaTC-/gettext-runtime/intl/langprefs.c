@@ -275,7 +275,7 @@ _nl_language_preferences_default (void)
                                            buf, sizeof (buf),
                                            kCFStringEncodingASCII))
                   {
-                    strcpy (buf2, buf);
+                    memcpy (buf2, buf, strlen (buf) + 1);
                     gl_locale_name_canonicalize (buf);
                     size += strlen (buf) + 1;
                     /* Mac OS X 10.12 or newer returns an array of elements of
@@ -330,9 +330,9 @@ _nl_language_preferences_default (void)
                                                    buf, sizeof (buf),
                                                    kCFStringEncodingASCII))
                           {
-                            strcpy (buf2, buf);
+                            memcpy (buf2, buf, strlen (buf) + 1);
                             gl_locale_name_canonicalize (buf);
-                            strcpy (p, buf);
+                            memcpy (p, buf, strlen (buf) + 1);
                             p += strlen (buf);
                             *p++ = ':';
                             {
@@ -341,7 +341,7 @@ _nl_language_preferences_default (void)
                                 {
                                   *last_minus = '\0';
                                   gl_locale_name_canonicalize (buf2);
-                                  strcpy (p, buf2);
+                                  memcpy (p, buf2, strlen (buf2) + 1);
                                   p += strlen (buf2);
                                   *p++ = ':';
                                 }

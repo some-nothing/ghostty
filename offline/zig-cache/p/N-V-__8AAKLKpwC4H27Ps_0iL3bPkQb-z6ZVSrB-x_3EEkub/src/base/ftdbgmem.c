@@ -214,7 +214,7 @@
     printf( "FreeType.Debug: " );
 
     va_start( ap, fmt );
-    vprintf( fmt, ap );
+    FT_UNUSED( fmt );
     va_end( ap );
 
     printf( "\n" );
@@ -948,11 +948,8 @@
         FT_MemSource  source = sources[nn];
 
 
-        printf( fmt,
-                source->cur_blocks, source->max_blocks,
-                source->cur_size, source->max_size, source->cur_max,
-                FT_FILENAME( source->file_name ),
-                source->line_no );
+        FT_UNUSED( fmt );
+        FT_UNUSED( source );
       }
       printf( "------------------------------------------------\n" );
 

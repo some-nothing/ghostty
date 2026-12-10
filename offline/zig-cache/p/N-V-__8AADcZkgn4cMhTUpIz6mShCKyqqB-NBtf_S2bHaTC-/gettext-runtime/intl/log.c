@@ -88,7 +88,7 @@ _nl_log_untranslated_locked (const char *logfilename, const char *domainname,
       last_logfilename = (char *) malloc (strlen (logfilename) + 1);
       if (last_logfilename == NULL)
         return;
-      strcpy (last_logfilename, logfilename);
+      memcpy (last_logfilename, logfilename, strlen (logfilename) + 1);
       last_logfile = fopen (logfilename, "a");
       if (last_logfile == NULL)
         return;

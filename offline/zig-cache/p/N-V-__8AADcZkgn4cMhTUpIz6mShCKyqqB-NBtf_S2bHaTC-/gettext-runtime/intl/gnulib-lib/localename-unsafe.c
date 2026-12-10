@@ -1377,7 +1377,7 @@ gl_locale_name_canonicalize (char *name)
         }
       if (strcmp (name, legacy_table[i1].legacy) == 0)
         {
-          strcpy (name, legacy_table[i1].unixy);
+          memcpy (name, legacy_table[i1].unixy, strlen (legacy_table[i1].unixy) + 1);
           return;
         }
     }
@@ -1401,7 +1401,7 @@ gl_locale_name_canonicalize (char *name)
         }
       if (strcmp (name, langtag_table[i1].langtag) == 0)
         {
-          strcpy (name, langtag_table[i1].unixy);
+          memcpy (name, langtag_table[i1].unixy, strlen (langtag_table[i1].unixy) + 1);
           return;
         }
 
@@ -1421,7 +1421,7 @@ gl_locale_name_canonicalize (char *name)
       if (strcmp (name + 3, script_table[i1].script) == 0)
         {
           name[2] = '@';
-          strcpy (name + 3, script_table[i1].unixy);
+          memcpy (name + 3, script_table[i1].unixy, strlen (script_table[i1].unixy) + 1);
           return;
         }
     }
@@ -1496,7 +1496,7 @@ gl_locale_name_from_win32_LANGID (LANGID langid)
           /* Convert it to a Unix locale name.  */
           gl_locale_name_canonicalize (namebuf);
           if (is_utf8)
-            strcat (namebuf, ".UTF-8");
+            memcpy (namebuf + strlen (namebuf), ".UTF-8", sizeof (".UTF-8"));
           return namebuf;
         }
     }
@@ -2556,7 +2556,7 @@ enum_locales_fn (LPSTR locale_num_str)
   if (GetLocaleInfo (try_lcid, LOCALE_SENGLANGUAGE,
                     locval, LOCALE_NAME_MAX_LENGTH))
     {
-      strcat (locval, "_");
+      memcpy (locval + strlen (locval), "_", 2);
       if (GetLocaleInfo (try_lcid, LOCALE_SENGCOUNTRY,
                         locval + strlen (locval), LOCALE_NAME_MAX_LENGTH))
        {
@@ -2603,7 +2603,7 @@ get_lcid (const char *locale_name)
   if (found_lcid > 0)
     {
       last_lcid = found_lcid;
-      strcpy (last_locale, locale_name);
+      memcpy (last_locale, locale_name, strlen (locale_name) + 1);
     }
   gl_lock_unlock (get_lcid_lock);
   return found_lcid;

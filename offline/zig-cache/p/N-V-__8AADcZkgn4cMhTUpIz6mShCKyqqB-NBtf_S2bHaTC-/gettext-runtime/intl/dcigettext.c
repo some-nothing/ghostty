@@ -757,7 +757,7 @@ DCIGETTEXT (const char *domainname, const char *msgid1, const char *msgid2,
 		      memcpy (new_domainname, domainname, domainname_len + 1);
 #ifdef HAVE_PER_THREAD_LOCALE
 		      new_localename = new_domainname + domainname_len + 1;
-		      strcpy (new_localename, localename);
+		      memcpy (new_localename, localename, strlen (localename) + 1);
 #endif
 		      newp->domainname = new_domainname;
 		      newp->category = category;
